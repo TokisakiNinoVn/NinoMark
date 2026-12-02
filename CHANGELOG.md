@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-02
+
 ### Added
 - MSIX packaging for the Microsoft Store (`packaging/build-msix.ps1`, manifest template and logo assets).
 - When running as a packaged (Store) app, "Start with Windows" uses a StartupTask and the "Check for updates" button is hidden, since the Store updates the app.
@@ -59,7 +61,8 @@ First public release.
 ### Fixed
 - Icons and search field icon were unreadable on the dark theme at first launch.
 
-[Unreleased]: https://github.com/TokisakiNinoVn/NinoMark/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/TokisakiNinoVn/NinoMark/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/TokisakiNinoVn/NinoMark/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/TokisakiNinoVn/NinoMark/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/TokisakiNinoVn/NinoMark/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/TokisakiNinoVn/NinoMark/releases/tag/v0.4.0
