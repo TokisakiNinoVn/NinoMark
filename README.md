@@ -89,6 +89,16 @@ git tag v0.4.0
 git push origin v0.4.0
 ```
 
+## Microsoft Store package
+
+The Store needs an `.msix`, not the Inno Setup installer. Requires the Windows 10/11 SDK (for `makeappx`). Copy the three Identity values from Partner Center, Product management, Product identity:
+
+```powershell
+.\packaging\build-msix.ps1 -IdentityName "<Package/Identity/Name>" -Publisher "<CN=...>" -PublisherDisplayName "<Publisher display name>"
+```
+
+The package is written to `dist\NinoMark-<version>-x64.msix`. The Store signs it, so no code-signing certificate is needed.
+
 ## Project structure
 
 ```text

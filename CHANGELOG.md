@@ -6,6 +6,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- MSIX packaging for the Microsoft Store (`packaging/build-msix.ps1`, manifest template and logo assets).
+- When running as a packaged (Store) app, "Start with Windows" uses a StartupTask and the "Check for updates" button is hidden, since the Store updates the app.
+
+### Changed
+- Target framework is now `net10.0-windows10.0.19041.0` (needed for the StartupTask API).
+
 ## [0.5.0] - 2026-11-26
 
 ### Added

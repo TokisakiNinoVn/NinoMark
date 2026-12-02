@@ -30,7 +30,7 @@ public partial class App : Application
         MainWindow = win;
 
         // --tray: do Windows khởi động -> không hiện cửa sổ, chỉ tạo handle (để đăng ký hotkey) và nằm ở khay hệ thống.
-        if (e.Args.Contains("--tray")) new WindowInteropHelper(win).EnsureHandle();
+        if (e.Args.Contains("--tray") || PackageHelper.LaunchedByStartupTask()) new WindowInteropHelper(win).EnsureHandle();
         else win.Show();
 
         var listener = new Thread(() =>

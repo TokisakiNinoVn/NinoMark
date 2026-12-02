@@ -130,6 +130,8 @@ public static class AutoStart
     {
         // Chạy thử với thư mục dữ liệu riêng (test) thì không đụng vào registry thật.
         if (Environment.GetEnvironmentVariable("NINOMARK_DATA_DIR") is { Length: > 0 }) return;
+        // Bản MSIX (Microsoft Store): registry Run không dùng được, phải dùng StartupTask khai báo trong manifest.
+        if (PackageHelper.IsPackaged) { _ = ApplyPackagedAsync(enable); return; }
         try
         {
             using var key = Registry.CurrentUser.OpenSubKey(RunKey, writable: true) ?? Registry.CurrentUser.CreateSubKey(RunKey);
@@ -143,5 +145,16 @@ public static class AutoStart
             else key.DeleteValue(ValueName, throwOnMissingValue: false);
         }
         catch { /* không ghi được registry thì bỏ qua */ }
+    }
+
+    private static async Task ApplyPackagedAsync(bool enable)
+    {
+        try
+        {
+            var task = await global::Windows.ApplicationModel.StartupTask.GetAsync("NinoMarkStartup");
+            if (enable) await task.RequestEnableAsync();
+            else task.Disable();
+        }
+        catch { /* người dùng/chính sách đã tắt StartupTask thì bỏ qua */ }
     }
 }

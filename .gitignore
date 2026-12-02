@@ -4,3 +4,7 @@
 publish/
 *.user
 *.suo
+
+# Build outputs (installer, msix, publish staging)
+/dist/
+/out/

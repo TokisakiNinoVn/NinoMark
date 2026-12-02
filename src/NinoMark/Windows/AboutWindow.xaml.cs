@@ -27,6 +27,8 @@ public partial class AboutWindow : Window
         ThanksText.Text = Loc.T("info.thanks");
         CopyrightText.Text = $"© {DateTime.Now.Year} {AppInfo.Author}";
         UpdateButton.Content = "⟳ " + Loc.T("about.update");
+        // Bản Microsoft Store do Store tự cập nhật nên không hiện nút này.
+        if (PackageHelper.IsPackaged) UpdateButton.Visibility = Visibility.Collapsed;
         DonateButton.Content = "♥ " + Loc.T("about.donate");
         CloseButton.Content = Loc.T("info.close");
     }
