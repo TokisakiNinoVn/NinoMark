@@ -14,7 +14,7 @@ public static class AppInfo
     public const string RepoUrl = "https://github.com/TokisakiNinoVn/NinoMark";
     /// <summary>Trang bản phát hành mới nhất. App chỉ mở trang này bằng trình duyệt, không tự kết nối mạng.</summary>
     public const string ReleasesUrl = RepoUrl + "/releases/latest";
-    public const string DonateUrl = "https://tokisaki-nino.pages.dev/donate";
+    public const string CoffeeUrl = "https://tokisaki-nino.pages.dev/donate";
 
     public static string Version => Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "1.0.0";
 

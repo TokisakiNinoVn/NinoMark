@@ -23,13 +23,13 @@ public partial class AboutWindow : Window
         AuthorLabel.Text = Loc.T("info.author"); AuthorValue.Text = AppInfo.Author;
         VersionLabel.Text = Loc.T("gen.version"); VersionValue.Text = AppInfo.Version;
         WebsiteLabel.Text = Loc.T("info.website"); WebsiteText.Text = AppInfo.WebsiteUrl;
+        SupportLabel.Text = Loc.T("about.support"); CoffeeText.Text = "☕ " + Loc.T("about.coffee");
         BuiltLabel.Text = Loc.T("info.built"); BuiltValue.Text = "C# · WPF · .NET 10 · Material Design Icons";
         ThanksText.Text = Loc.T("info.thanks");
         CopyrightText.Text = $"© {DateTime.Now.Year} {AppInfo.Author}";
         UpdateButton.Content = "⟳ " + Loc.T("about.update");
         // Bản Microsoft Store do Store tự cập nhật nên không hiện nút này.
         if (PackageHelper.IsPackaged) UpdateButton.Visibility = Visibility.Collapsed;
-        DonateButton.Content = "♥ " + Loc.T("about.donate");
         CloseButton.Content = Loc.T("info.close");
     }
 
@@ -43,9 +43,9 @@ public partial class AboutWindow : Window
         if (!AppInfo.OpenUrl(AppInfo.ReleasesUrl)) MessageBox.Show(this, Loc.T("about.openFailed"), AppInfo.AppName);
     }
 
-    private void Donate_Click(object sender, RoutedEventArgs e)
+    private void Coffee_Click(object sender, RoutedEventArgs e)
     {
-        if (!AppInfo.OpenUrl(AppInfo.DonateUrl)) MessageBox.Show(this, Loc.T("about.openFailed"), AppInfo.AppName);
+        if (!AppInfo.OpenUrl(AppInfo.CoffeeUrl)) MessageBox.Show(this, Loc.T("about.openFailed"), AppInfo.AppName);
     }
 
     private void Close_Click(object sender, RoutedEventArgs e) => Close();

@@ -21,12 +21,14 @@
     <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrushX}" BorderThickness="1" CornerRadius="8" Padding="14,10" Margin="0,18,0,0">
       <Grid>
         <Grid.ColumnDefinitions><ColumnDefinition Width="90"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-        <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+        <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
         <TextBlock x:Name="AuthorLabel" Opacity=".65" Margin="0,3"/><TextBlock x:Name="AuthorValue" Grid.Column="1" FontWeight="SemiBold" Margin="0,3"/>
         <TextBlock x:Name="VersionLabel" Grid.Row="1" Opacity=".65" Margin="0,3"/><TextBlock x:Name="VersionValue" Grid.Row="1" Grid.Column="1" FontWeight="SemiBold" Margin="0,3"/>
         <TextBlock x:Name="WebsiteLabel" Grid.Row="2" Opacity=".65" Margin="0,3"/>
         <TextBlock Grid.Row="2" Grid.Column="1" Margin="0,3"><Hyperlink x:Name="WebsiteLink" Click="Website_Click"><TextBlock x:Name="WebsiteText"/></Hyperlink></TextBlock>
         <TextBlock x:Name="BuiltLabel" Grid.Row="3" Opacity=".65" Margin="0,3"/><TextBlock x:Name="BuiltValue" Grid.Row="3" Grid.Column="1" Margin="0,3"/>
+        <TextBlock x:Name="SupportLabel" Grid.Row="4" Opacity=".65" Margin="0,3"/>
+        <TextBlock Grid.Row="4" Grid.Column="1" Margin="0,3"><Hyperlink x:Name="CoffeeLink" Click="Coffee_Click"><TextBlock x:Name="CoffeeText"/></Hyperlink></TextBlock>
       </Grid>
     </Border>
 
@@ -35,7 +37,6 @@
 
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
       <Button x:Name="UpdateButton" Margin="0,0,8,0" Click="Update_Click"/>
-      <Button x:Name="DonateButton" Background="#FFDB2777" Foreground="White" BorderThickness="0" Margin="0,0,8,0" Click="Donate_Click"/>
       <Button x:Name="CloseButton" IsCancel="True" IsDefault="True" Click="Close_Click"/>
     </StackPanel>
   </StackPanel>

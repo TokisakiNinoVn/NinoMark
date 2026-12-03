@@ -375,12 +375,11 @@
       </Border>
     </Grid>
 
-    <!-- Hàng nút: Thông tin / Tính năng / Cách dùng / Donate -->
+    <!-- Hàng nút: Thông tin / Tính năng / Cách dùng -->
     <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,16,0,0">
       <Button x:Name="InfoButton" Padding="18,7" Click="Info_Click"/>
       <Button x:Name="FeaturesButton" Padding="18,7" Click="Features_Click"/>
       <Button x:Name="HowToButton" Padding="18,7" Click="HowTo_Click"/>
-      <Button x:Name="DonateButton" Padding="18,7" Background="#FFDB2777" Foreground="White" BorderThickness="0" Click="Donate_Click"/>
       <Button x:Name="ImportButton" Padding="18,7" Margin="32,0,0,0" Click="Import_Click"/>
       <Button x:Name="ExportButton" Padding="18,7" Margin="12,0,0,0" Click="Export_Click"/>
     </StackPanel>

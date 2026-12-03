@@ -73,12 +73,10 @@ public sealed class TrayService : IDisposable
     private readonly NotifyIcon _icon;
     private readonly System.Windows.Forms.ToolStripMenuItem _open = new();
     private readonly System.Windows.Forms.ToolStripMenuItem _capture = new();
-    private readonly System.Windows.Forms.ToolStripMenuItem _donate = new();
     private readonly System.Windows.Forms.ToolStripMenuItem _exit = new();
 
     public event Action? OpenRequested;
     public event Action? CaptureRequested;
-    public event Action? DonateRequested;
     public event Action? ExitRequested;
 
     public TrayService()
@@ -87,11 +85,9 @@ public sealed class TrayService : IDisposable
         _open.Font = new System.Drawing.Font(_open.Font, System.Drawing.FontStyle.Bold);
         _open.Click += (_, _) => OpenRequested?.Invoke();
         _capture.Click += (_, _) => CaptureRequested?.Invoke();
-        _donate.Click += (_, _) => DonateRequested?.Invoke();
         _exit.Click += (_, _) => ExitRequested?.Invoke();
         menu.Items.Add(_open);
         menu.Items.Add(_capture);
-        menu.Items.Add(_donate);
         menu.Items.Add(new System.Windows.Forms.ToolStripSeparator());
         menu.Items.Add(_exit);
 
@@ -105,7 +101,6 @@ public sealed class TrayService : IDisposable
     {
         _open.Text = Loc.T("tray.open");
         _capture.Text = Loc.T("tray.capture");
-        _donate.Text = "♥  " + Loc.T("about.donate");
         _exit.Text = Loc.T("tray.exit");
         _icon.Text = AppInfo.TitleWithVersion;
     }

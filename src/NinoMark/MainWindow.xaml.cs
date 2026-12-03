@@ -63,7 +63,6 @@ public partial class MainWindow : Window
         _tray = new TrayService();
         _tray.OpenRequested += ShowFromTray;
         _tray.CaptureRequested += StartCapture;
-        _tray.DonateRequested += () => Donate_Click(this, new RoutedEventArgs());
         _tray.ExitRequested += ExitApp;
         Loc.Lang = _settings.Language; _tray.SetTexts();
         Loaded += (_, _) => MemoryTrim.Schedule(4000); // sau khi khởi động xong, trả bớt RAM tạm
@@ -238,7 +237,7 @@ public partial class MainWindow : Window
     /// <summary>Nội dung nút gồm icon Material + chữ.</summary>
     private static StackPanel IconText(MaterialIconKind kind, string text)
     {
-        // Chữ lấy màu theo nút (kiểu TextBlock mặc định của cửa sổ sẽ ép màu tối nên phải bind lại, vd. nút Donate chữ trắng)
+        // Chữ lấy màu theo nút (kiểu TextBlock mặc định của cửa sổ sẽ ép màu tối nên phải bind lại,)
         var label = new TextBlock { Text = text, VerticalAlignment = VerticalAlignment.Center };
         label.SetBinding(TextBlock.ForegroundProperty, new System.Windows.Data.Binding("Foreground")
         {
@@ -275,7 +274,6 @@ public partial class MainWindow : Window
         InfoButton.Content = IconText(MaterialIconKind.InformationOutline, Loc.T("about.info"));
         FeaturesButton.Content = IconText(MaterialIconKind.Creation, Loc.T("about.features"));
         HowToButton.Content = IconText(MaterialIconKind.HelpCircleOutline, Loc.T("about.howto"));
-        DonateButton.Content = IconText(MaterialIconKind.Heart, Loc.T("about.donate"));
 
         PosTitle.Text = Loc.T("disp.position");
         PosTop.Content = "▲  " + Loc.T("pos.Top"); PosBottom.Content = "▼  " + Loc.T("pos.Bottom");
@@ -990,7 +988,7 @@ public partial class MainWindow : Window
         RefreshAll();
     }
 
-    // ───────────────────────── Thông tin / Tính năng / Cách dùng / Donate ─────────────────────────
+    // ───────────────────────── Thông tin / Tính năng / Cách dùng ─────────────────────────
 
     private void Info_Click(object sender, RoutedEventArgs e) => new AboutWindow(this).ShowDialog();
 
@@ -1006,11 +1004,6 @@ public partial class MainWindow : Window
             .Select(i => i == 1 ? Loc.F("how.1", ShortcutHelper.Pretty(_settings.Hotkey)) : Loc.T("how." + i))
             .ToList();
         new InfoListWindow(this, Loc.T("about.howto"), lines, numbered: true).ShowDialog();
-    }
-
-    private void Donate_Click(object sender, RoutedEventArgs e)
-    {
-        if (!AppInfo.OpenUrl(AppInfo.DonateUrl)) MessageBox.Show(this, Loc.T("about.openFailed"), AppInfo.AppName);
     }
 
     // ───────────────────────── Theme ─────────────────────────
