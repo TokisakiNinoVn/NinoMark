@@ -6,6 +6,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- In-app updates: "Check for updates" now asks GitHub for the latest release (only when you click it) and offers an "Update now" button that downloads the installer, verifies its SHA-256 checksum, installs silently and relaunches NinoMark. Portable builds still open the download page; the Microsoft Store build never connects and is updated by the Store.
+
 ## [0.6.0] - 2026-12-02
 
 ### Added

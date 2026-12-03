@@ -38,9 +38,66 @@ public partial class AboutWindow : Window
         if (!AppInfo.OpenUrl(AppInfo.WebsiteUrl)) MessageBox.Show(this, Loc.T("about.openFailed"), AppInfo.AppName);
     }
 
-    private void Update_Click(object sender, RoutedEventArgs e)
+    private UpdateInfo? _update;
+    private bool _busy;
+
+    private void ShowStatus(string text)
+    {
+        UpdateStatus.Text = text;
+        UpdateStatus.Visibility = Visibility.Visible;
+    }
+
+    private void OpenReleases()
     {
         if (!AppInfo.OpenUrl(AppInfo.ReleasesUrl)) MessageBox.Show(this, Loc.T("about.openFailed"), AppInfo.AppName);
+    }
+
+    // Chỉ khi bấm nút này app mới kết nối GitHub để hỏi bản mới nhất.
+    private async void Update_Click(object sender, RoutedEventArgs e)
+    {
+        if (_busy) return;
+        _busy = true; UpdateButton.IsEnabled = false; InstallButton.Visibility = Visibility.Collapsed;
+        ShowStatus(Loc.T("update.checking"));
+        try
+        {
+            _update = await UpdateService.CheckAsync();
+            if (_update is null) { ShowStatus(Loc.T("update.latest")); return; }
+            if (!UpdateService.CanSelfUpdate || _update.AssetUrl is null || _update.Sha256 is null)
+            {
+                ShowStatus(Loc.F("update.manual", _update.Version.ToString(3)));
+                OpenReleases();
+                return;
+            }
+            ShowStatus(Loc.F("update.available", _update.Version.ToString(3)));
+            InstallButton.Content = Loc.T("update.install");
+            InstallButton.Visibility = Visibility.Visible;
+        }
+        catch { ShowStatus(Loc.T("update.failed")); }
+        finally { _busy = false; UpdateButton.IsEnabled = true; }
+    }
+
+    private async void Install_Click(object sender, RoutedEventArgs e)
+    {
+        if (_busy || _update is null) return;
+        _busy = true; InstallButton.IsEnabled = false; UpdateButton.IsEnabled = false;
+        UpdateProgress.Value = 0; UpdateProgress.Visibility = Visibility.Visible;
+        ShowStatus(Loc.T("update.downloading"));
+        try
+        {
+            var path = await UpdateService.DownloadAsync(_update, new Progress<double>(p => UpdateProgress.Value = p));
+            ShowStatus(Loc.T("update.installing"));
+            if (!UpdateService.LaunchInstaller(path)) throw new InvalidOperationException("launch failed");
+            // Bộ cài sẽ tự đóng app (nếu còn chạy), cài đè rồi mở lại; ta thoát luôn để không bị khoá file.
+            Application.Current.Shutdown();
+        }
+        catch (InvalidDataException) { ShowStatus(Loc.T("update.verifyFailed")); Reset(); }
+        catch { ShowStatus(Loc.T("update.failed")); Reset(); }
+
+        void Reset()
+        {
+            _busy = false; InstallButton.IsEnabled = true; UpdateButton.IsEnabled = true;
+            UpdateProgress.Visibility = Visibility.Collapsed;
+        }
     }
 
     private void Coffee_Click(object sender, RoutedEventArgs e)

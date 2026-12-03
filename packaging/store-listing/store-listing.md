@@ -157,7 +157,7 @@ Suggested order: 1, 2, 3.
 
 ## Notes for certification (Submission options > Notes for certification)
 
-NinoMark is a screenshot and annotation tool. No account or sign-in is needed, and the app makes no network connections.
+NinoMark is a screenshot and annotation tool. No account or sign-in is needed, and the Store version makes no network connections.
 
 To test: launch the app, press Alt + Shift + S, drag to select an area of the screen, draw on it with the toolbar (for example the arrow or text tool), then press Enter to copy the result to the clipboard or Ctrl + S to save it.
 
