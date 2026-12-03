@@ -41,6 +41,7 @@ public static class ToolIcons
         "SaveAs" => (MaterialIconKind.ContentSaveEdit, null),
         "QuickSave" => (MaterialIconKind.ContentSave, null),
         "Copy" => (MaterialIconKind.ContentCopy, null),
+        "Ocr" => (MaterialIconKind.TextRecognition, null),
         "Confirm" => (MaterialIconKind.Check, Color.FromRgb(34, 197, 94)),
         "Delete" => (MaterialIconKind.DeleteOutline, null),
         "SelectAll" => (MaterialIconKind.SelectAll, null),

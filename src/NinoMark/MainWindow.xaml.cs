@@ -362,6 +362,7 @@ public partial class MainWindow : Window
             new Row(Loc.T("act.Cancel"), "Cancel", null),
             new Row(Loc.T("act.SaveAs"), "SaveAs", "SaveAs"),
             new Row(Loc.T("act.QuickSave"), "QuickSave", "QuickSave"),
+            new Row(Loc.T("act.Ocr"), "Ocr", "Ocr"),
             new Row(Loc.T("act.Copy"), "Copy", "Copy"),
             new Row(Loc.T("act.Confirm"), "Confirm", "Confirm"),
         });

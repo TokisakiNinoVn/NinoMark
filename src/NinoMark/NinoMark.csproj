@@ -21,6 +21,10 @@
   <ItemGroup>
     <Resource Include="Assets/app-fit.ico" />
     <Resource Include="Assets/app-logo.png" />
+    <!-- Dữ liệu OCR (Tesseract tessdata_fast, Apache-2.0) nhúng vào exe, giải nén ra thư mục dữ liệu khi dùng lần đầu -->
+    <EmbeddedResource Include="Assets/tessdata/*.traineddata" LogicalName="tessdata.%(Filename)%(Extension)" />
+    <!-- DLL native của Tesseract cũng nhúng vào exe (single-file không tự tìm được DLL cạnh assembly) -->
+    <EmbeddedResource Include="$(NuGetPackageRoot)tesseract/5.2.0/x64/*.dll" LogicalName="native.x64.%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
     <!-- Tránh trùng tên (Point, Color, KeyEventArgs...) giữa WPF và WinForms/Drawing -->
@@ -29,6 +33,7 @@
     <Using Remove="System.Windows.Forms" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="Tesseract" Version="5.2.0" />
     <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="7" />
     <PackageReference Include="Material.Icons.WPF" Version="3.0.2" />
   </ItemGroup>

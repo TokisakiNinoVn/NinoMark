@@ -10,19 +10,19 @@ public static class ShortcutHelper
         { "Select", "Text", "Pen", "Line", "Arrow", "Rectangle", "Ellipse", "Highlight", "Blur", "Invert", "Number", "Ruler", "Magnifier" };
 
     public static readonly string[] ActionIds =
-        { "Copy", "Confirm", "QuickSave", "SaveAs", "Undo", "Redo", "Delete", "SelectAll", "TogglePanel", "Duplicate", "Ratio" };
+        { "Copy", "Ocr", "Confirm", "QuickSave", "SaveAs", "Undo", "Redo", "Delete", "SelectAll", "TogglePanel", "Duplicate", "Ratio" };
 
     /// <summary>Các nút khác trên thanh tool (có thể bật/tắt hiển thị).</summary>
     public static readonly string[] BarExtraIds = { "Color", "Ratio", "Panel", "Redo", "Undo" };
 
     /// <summary>Các nút trên thanh lưu/đóng (theo thứ tự hiển thị).</summary>
-    public static readonly string[] ActionBarIds = { "Cancel", "SaveAs", "QuickSave", "Copy", "Confirm" };
+    public static readonly string[] ActionBarIds = { "Cancel", "SaveAs", "QuickSave", "Ocr", "Copy", "Confirm" };
 
     private static readonly Dictionary<string, string> Default = new()
     {
         ["Select"] = "V", ["Text"] = "T", ["Pen"] = "P", ["Line"] = "L", ["Arrow"] = "A", ["Rectangle"] = "R",
         ["Ellipse"] = "E", ["Highlight"] = "H", ["Blur"] = "B", ["Invert"] = "I", ["Number"] = "N", ["Ruler"] = "M", ["Magnifier"] = "Z",
-        ["Copy"] = "Ctrl+C", ["Confirm"] = "Enter", ["QuickSave"] = "Ctrl+S", ["SaveAs"] = "",
+        ["Copy"] = "Ctrl+C", ["Ocr"] = "Ctrl+Shift+C", ["Confirm"] = "Enter", ["QuickSave"] = "Ctrl+S", ["SaveAs"] = "",
         ["Undo"] = "Ctrl+Z", ["Redo"] = "Ctrl+Y", ["Delete"] = "Delete", ["SelectAll"] = "Ctrl+A", ["TogglePanel"] = "", ["Duplicate"] = "Ctrl+D", ["Ratio"] = "",
     };
 

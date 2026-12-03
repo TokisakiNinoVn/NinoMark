@@ -2521,14 +2521,21 @@ public partial class CaptureWindow : Window
         Select((FrameworkElement)el);
     }
 
-    private BitmapSource RenderFinal()
+    private Int32Rect SelectionPixels()
     {
-        CommitText();
         var sx = ScaleX; var sy = ScaleY;
         var px = Math.Clamp((int)Math.Round(_sel.X * sx), 0, _source.PixelWidth - 1);
         var py = Math.Clamp((int)Math.Round(_sel.Y * sy), 0, _source.PixelHeight - 1);
         var pw = Math.Clamp((int)Math.Round(_sel.Width * sx), 1, _source.PixelWidth - px);
         var ph = Math.Clamp((int)Math.Round(_sel.Height * sy), 1, _source.PixelHeight - py);
+        return new Int32Rect(px, py, pw, ph);
+    }
+
+    private BitmapSource RenderFinal()
+    {
+        CommitText();
+        var r = SelectionPixels();
+        var (px, py, pw, ph) = (r.X, r.Y, r.Width, r.Height);
 
         var crop = new CroppedBitmap(_source, new Int32Rect(px, py, pw, ph));
         var w = Root.ActualWidth; var h = Root.ActualHeight;
@@ -2581,6 +2588,38 @@ public partial class CaptureWindow : Window
         if (!_hasSel) return;
         try { CopyToClipboard(RenderFinal()); Close(); }
         catch (Exception ex) { System.Windows.MessageBox.Show(this, Loc.T("err.copy") + ex.Message, AppInfo.AppName); }
+    }
+
+    private void Ocr_Click(object sender, RoutedEventArgs e) => DoOcr();
+
+    private bool _ocrBusy;
+
+    /// <summary>Đọc chữ trong vùng chọn (ảnh gốc, không kèm chú thích) bằng OCR của Windows rồi copy vào clipboard.</summary>
+    private async void DoOcr()
+    {
+        if (!_hasSel || _ocrBusy) return;
+        _ocrBusy = true;
+        try
+        {
+            CommitText();
+            var crop = new CroppedBitmap(_source, SelectionPixels());
+            crop.Freeze();
+            var text = await OcrService.RecognizeAsync(crop);
+            if (string.IsNullOrWhiteSpace(text)) { System.Windows.MessageBox.Show(this, Loc.T("ocr.none"), AppInfo.AppName); return; }
+            CopyTextToClipboard(text);
+            Close();
+        }
+        catch (Exception ex) { System.Windows.MessageBox.Show(this, Loc.T("err.ocr") + ex.Message, AppInfo.AppName); }
+        finally { _ocrBusy = false; }
+    }
+
+    private static void CopyTextToClipboard(string text)
+    {
+        for (var i = 0; ; i++)
+        {
+            try { System.Windows.Clipboard.SetText(text); return; }
+            catch (COMException) when (i < 5) { Thread.Sleep(60); }
+        }
     }
 
     private void QuickSave_Click(object sender, RoutedEventArgs e) => DoQuickSave();
@@ -2642,6 +2681,7 @@ public partial class CaptureWindow : Window
         switch (id)
         {
             case "Copy" or "Confirm": DoCopy(); break;
+            case "Ocr": DoOcr(); break;
             case "QuickSave": DoQuickSave(); break;
             case "SaveAs": SaveAs_Click(this, new RoutedEventArgs()); break;
             case "Undo": Undo(); break;

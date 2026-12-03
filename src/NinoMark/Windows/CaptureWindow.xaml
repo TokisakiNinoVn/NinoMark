@@ -184,6 +184,7 @@
           <Button Style="{StaticResource ActionButton}" Click="Close_Click" ToolTip="Hủy (Esc)"><mi:MaterialIcon Style="{StaticResource MIcon}" Kind="Close" Width="20" Height="20"/></Button>
           <Button Style="{StaticResource ActionButton}" Click="SaveAs_Click" ToolTip="Lưu thành..."><mi:MaterialIcon Style="{StaticResource MIcon}" Kind="ContentSaveEdit"/></Button>
           <Button Style="{StaticResource ActionButton}" Click="QuickSave_Click" ToolTip="Lưu nhanh vào thư mục ảnh (Ctrl+S)"><mi:MaterialIcon Style="{StaticResource MIcon}" Kind="ContentSave"/></Button>
+          <Button Style="{StaticResource ActionButton}" Click="Ocr_Click" ToolTip="Copy chữ (OCR)"><mi:MaterialIcon Style="{StaticResource MIcon}" Kind="TextRecognition"/></Button>
           <Button Style="{StaticResource ActionButton}" Click="Copy_Click" ToolTip="Copy (Ctrl+C)"><mi:MaterialIcon Style="{StaticResource MIcon}" Kind="ContentCopy"/></Button>
           <Button Style="{StaticResource ActionButton}" Click="Copy_Click" ToolTip="Hoàn tất &amp; copy (Enter)"><mi:MaterialIcon Style="{StaticResource MIcon}" Kind="Check" Foreground="#FF22C55E" Width="24" Height="24"/></Button>
         </StackPanel>
