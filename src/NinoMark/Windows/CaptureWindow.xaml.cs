@@ -31,7 +31,7 @@ namespace NinoMark.Windows;
 /// </summary>
 public partial class CaptureWindow : Window
 {
-    private enum Drag { None, Creating, Moving, Resizing, Drawing, MovingAnn }
+    private enum Drag { None, Creating, Moving, Resizing, Drawing, MovingAnn, Reshaping }
 
     /// <summary>Thuộc tính của một layer; element tương ứng được dựng lại từ đây trong <see cref="ApplyStyle"/>.</summary>
     private sealed class Ann
@@ -251,6 +251,12 @@ public partial class CaptureWindow : Window
         {
             var h = HitHandle(p);
             if (h >= 0) { BeginDrag(Drag.Resizing, p); _dragHandle = h; return; }
+            if (ReshapeTarget() is { } rel && HitReshape(rel, p) is var ri and >= 0)
+            {
+                _editEl = rel; _editIdx = ri;
+                _drag = Drag.Reshaping; _dragStart = p; Root.CaptureMouse();
+                return;
+            }
             if (_sel.Contains(p))
             {
                 var mods = Keyboard.Modifiers;
@@ -321,6 +327,9 @@ public partial class CaptureWindow : Window
             case Drag.Drawing:
                 UpdateDraw(p);
                 break;
+            case Drag.Reshaping:
+                ReshapeTo(new Point(Math.Clamp(p.X, _sel.Left, _sel.Right), Math.Clamp(p.Y, _sel.Top, _sel.Bottom)));
+                break;
             case Drag.MovingAnn:
                 foreach (var (el, orig) in _moveOrigs)
                 {
@@ -346,6 +355,7 @@ public partial class CaptureWindow : Window
         HideLoupe();
 
         if (was == Drag.Drawing) { EndDraw(); return; }
+        if (was == Drag.Reshaping) { _editEl = null; UpdateOutline(); return; }
         if (was == Drag.MovingAnn)
         {
             // Blur/Invert phải lấy lại pixel ở vị trí mới
@@ -556,6 +566,7 @@ public partial class CaptureWindow : Window
         if (!_hasSel) { Root.Cursor = null; return; }
         var h = HitHandle(p);
         if (h >= 0) { Root.Cursor = HandleCursors[h]; return; }
+        if (ReshapeTarget() is { } rel && HitReshape(rel, p) >= 0) { Root.Cursor = Cursors.Cross; return; }
         if (_sel.Contains(p))
         {
             if (!IsAnnTool) Root.Cursor = Cursors.Cross;
@@ -1815,6 +1826,7 @@ public partial class CaptureWindow : Window
             var r = el.TransformToVisual(Root).TransformBounds(local);
             union = union is null ? r : Rect.Union(union.Value, r);
         }
+        UpdateReshapeHandles();
         if (union is null) { AnnOutline.Visibility = Visibility.Collapsed; ObjBar.Visibility = Visibility.Collapsed; return; }
         var u = union.Value;
         u.Inflate(5, 5);
@@ -1823,6 +1835,90 @@ public partial class CaptureWindow : Window
         AnnOutline.Visibility = Visibility.Visible;
         PositionObjBar(u);
     }
+
+    // ── Sửa hình đã vẽ: kéo đầu mút (Line/Arrow/Ruler) hoặc góc (Rectangle/Ellipse/Magnifier) ──
+
+    private readonly List<Ellipse> _reshapeHandles = new();
+    private FrameworkElement? _editEl;
+    private int _editIdx;
+
+    private static bool IsReshapable(string kind) => kind is "Line" or "Arrow" or "Ruler" or "Rectangle" or "Ellipse" or "Magnifier";
+    private static bool IsBoxKind(string kind) => kind is "Rectangle" or "Ellipse" or "Magnifier";
+
+    /// <summary>Layer đang được chọn duy nhất và có thể sửa hình dạng (null nếu không).</summary>
+    private FrameworkElement? ReshapeTarget() =>
+        _selection.Count == 1 && _editor is null && _selection[0] is { Tag: Ann a } el && IsReshapable(a.Kind)
+        && Ink.Children.Contains(el) && el.Visibility == Visibility.Visible ? el : null;
+
+    /// <summary>Các điểm điều khiển theo tọa độ cục bộ của layer.</summary>
+    private static Point[] LocalHandlePoints(Ann a)
+    {
+        if (!IsBoxKind(a.Kind)) return new[] { a.A, a.B };
+        var r = MakeRect(a.A, a.B);
+        return new[] { r.TopLeft, r.TopRight, r.BottomRight, r.BottomLeft };
+    }
+
+    private Point[] ScreenHandlePoints(FrameworkElement el)
+    {
+        var m = el.TransformToVisual(Root);
+        return LocalHandlePoints((Ann)el.Tag).Select(m.Transform).ToArray();
+    }
+
+    private int HitReshape(FrameworkElement el, Point p)
+    {
+        Ink.UpdateLayout();
+        var pts = ScreenHandlePoints(el);
+        for (var i = 0; i < pts.Length; i++)
+            if (Math.Abs(pts[i].X - p.X) <= 7 && Math.Abs(pts[i].Y - p.Y) <= 7) return i;
+        return -1;
+    }
+
+    private void UpdateReshapeHandles()
+    {
+        var el = ReshapeTarget();
+        var pts = el is null ? Array.Empty<Point>() : ScreenHandlePoints(el);
+        while (_reshapeHandles.Count < pts.Length)
+        {
+            var h = new Ellipse
+            {
+                Width = HandleSize, Height = HandleSize, IsHitTestVisible = false,
+                Fill = Brushes.White, Stroke = new SolidColorBrush(Color.FromRgb(10, 100, 255)), StrokeThickness = 1.5,
+            };
+            Overlay.Children.Add(h);
+            _reshapeHandles.Add(h);
+        }
+        for (var i = 0; i < _reshapeHandles.Count; i++)
+        {
+            var h = _reshapeHandles[i];
+            if (i >= pts.Length) { h.Visibility = Visibility.Collapsed; continue; }
+            Canvas.SetLeft(h, pts[i].X - HandleSize / 2); Canvas.SetTop(h, pts[i].Y - HandleSize / 2);
+            h.Visibility = Visibility.Visible;
+        }
+    }
+
+    /// <summary>Kéo điểm điều khiển tới p (tọa độ cửa sổ); điểm đối diện/đầu kia giữ nguyên. Giữ Shift: khóa góc 45° / hình vuông.</summary>
+    private void ReshapeTo(Point p)
+    {
+        if (_editEl is not { Tag: Ann a } el) return;
+        var q = Root.TranslatePoint(p, el);   // tọa độ cục bộ (đã tính xoay/lật/dịch chuyển)
+        if (IsBoxKind(a.Kind))
+        {
+            var pts = LocalHandlePoints(a);
+            var fixedPt = pts[(_editIdx + 2) % 4];
+            a.A = fixedPt; a.B = Constrain(a.Kind, fixedPt, q);
+            _editIdx = CornerIndex(a.A, a.B);
+        }
+        else if (_editIdx == 0) a.A = Constrain(a.Kind, a.B, q);
+        else a.B = Constrain(a.Kind, a.A, q);
+        ApplyStyle(el);
+        UpdateOutline();
+    }
+
+    /// <summary>Chỉ số góc (TL, TR, BR, BL) của B so với A — để tiếp tục kéo đúng góc khi kéo qua điểm đối diện.</summary>
+    private static int CornerIndex(Point a, Point b) => (b.X >= a.X, b.Y >= a.Y) switch
+    {
+        (true, true) => 2, (false, true) => 3, (false, false) => 0, _ => 1,
+    };
 
     /// <summary>Đặt thanh thao tác nhanh phía trên object (hết chỗ thì xuống dưới).</summary>
     private void PositionObjBar(Rect u)
