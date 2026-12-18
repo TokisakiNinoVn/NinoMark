@@ -6,7 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-18
+
 ### Added
+- Offline OCR: copy the text inside the selected area (English and Vietnamese).
+- Drawn shapes can now be edited after drawing: select a line, arrow, ruler, rectangle, ellipse or magnifier and drag its end-point / corner handles to reshape it (Shift keeps 45° / square).
 - In-app updates: "Check for updates" now asks GitHub for the latest release (only when you click it) and offers an "Update now" button that downloads the installer, verifies its SHA-256 checksum, installs silently and relaunches NinoMark. Portable builds still open the download page; the Microsoft Store build never connects and is updated by the Store.
 
 ## [0.6.0] - 2026-12-02
@@ -64,7 +68,8 @@ First public release.
 ### Fixed
 - Icons and search field icon were unreadable on the dark theme at first launch.
 
-[Unreleased]: https://github.com/TokisakiNinoVn/NinoMark/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/TokisakiNinoVn/NinoMark/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/TokisakiNinoVn/NinoMark/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/TokisakiNinoVn/NinoMark/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/TokisakiNinoVn/NinoMark/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/TokisakiNinoVn/NinoMark/compare/v0.4.0...v0.4.1
