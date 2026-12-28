@@ -1842,8 +1842,12 @@ public partial class CaptureWindow : Window
     private FrameworkElement? _editEl;
     private int _editIdx;
 
-    private static bool IsReshapable(string kind) => kind is "Line" or "Arrow" or "Ruler" or "Rectangle" or "Ellipse" or "Magnifier";
-    private static bool IsBoxKind(string kind) => kind is "Rectangle" or "Ellipse" or "Magnifier";
+    private static bool IsReshapable(string kind) => kind is "Line" or "Arrow" or "Ruler" || IsBoxKind(kind);
+    private static bool IsBoxKind(string kind) => kind is "Rectangle" or "Ellipse" or "Magnifier" or "Highlight" or "Blur" or "Invert";
+
+    /// <summary>Gốc tọa độ cục bộ của layer so với tọa độ trong Ann: Highlight/Blur/Invert là Rectangle đặt bằng Canvas.Left/Top.</summary>
+    private static Vector LocalOrigin(FrameworkElement el) =>
+        el is Rectangle ? new Vector(Canvas.GetLeft(el), Canvas.GetTop(el)) : new Vector();
 
     /// <summary>Layer đang được chọn duy nhất và có thể sửa hình dạng (null nếu không).</summary>
     private FrameworkElement? ReshapeTarget() =>
@@ -1861,7 +1865,8 @@ public partial class CaptureWindow : Window
     private Point[] ScreenHandlePoints(FrameworkElement el)
     {
         var m = el.TransformToVisual(Root);
-        return LocalHandlePoints((Ann)el.Tag).Select(m.Transform).ToArray();
+        var o = LocalOrigin(el);
+        return LocalHandlePoints((Ann)el.Tag).Select(pt => m.Transform(pt - o)).ToArray();
     }
 
     private int HitReshape(FrameworkElement el, Point p)
@@ -1900,7 +1905,7 @@ public partial class CaptureWindow : Window
     private void ReshapeTo(Point p)
     {
         if (_editEl is not { Tag: Ann a } el) return;
-        var q = Root.TranslatePoint(p, el);   // tọa độ cục bộ (đã tính xoay/lật/dịch chuyển)
+        var q = Root.TranslatePoint(p, el) + LocalOrigin(el);   // tọa độ theo Ann (đã tính xoay/lật/dịch chuyển)
         if (IsBoxKind(a.Kind))
         {
             var pts = LocalHandlePoints(a);
@@ -1910,8 +1915,22 @@ public partial class CaptureWindow : Window
         }
         else if (_editIdx == 0) a.A = Constrain(a.Kind, a.B, q);
         else a.B = Constrain(a.Kind, a.A, q);
-        ApplyStyle(el);
+        if (el is Rectangle box) ResizeBox(box, a);
+        else ApplyStyle(el);
         UpdateOutline();
+    }
+
+    /// <summary>Đặt lại khung Highlight/Blur/Invert theo A/B; Blur/Invert lấy lại pixel của vùng mới.</summary>
+    private void ResizeBox(Rectangle box, Ann a)
+    {
+        var r = MakeRect(a.A, a.B);
+        var d = r.TopLeft - (Point)LocalOrigin(box);
+        Canvas.SetLeft(box, r.X); Canvas.SetTop(box, r.Y); box.Width = r.Width; box.Height = r.Height;
+        // Tâm xoay/lật tính theo tọa độ cục bộ: bù phần gốc vừa dời để hình không bị nhảy.
+        var g = GroupOf(box);
+        var rot = (RotateTransform)g.Children[0]; var sc = (ScaleTransform)g.Children[1];
+        rot.CenterX -= d.X; rot.CenterY -= d.Y; sc.CenterX -= d.X; sc.CenterY -= d.Y;
+        if (a.Kind is "Blur" or "Invert" && r.Width >= 1 && r.Height >= 1) ApplyEffect(box);
     }
 
     /// <summary>Chỉ số góc (TL, TR, BR, BL) của B so với A — để tiếp tục kéo đúng góc khi kéo qua điểm đối diện.</summary>
